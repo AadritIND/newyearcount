@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b15">
+<meta name="description" content="Watch 2026 roll into 2027 over the Mumbai skyline. Pop fireworks, make a wish and count down to midnight in India or your city.">
+<title>Midnight — 2027 New Year Countdown</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23FF633D' d='M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/mumbai.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="time.js"></script>
+<script defer src="sky.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="spark" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0C22.6 15.1 24.9 17.4 40 20C24.9 22.6 22.6 24.9 20 40C17.4 24.9 15.1 22.6 0 20C15.1 17.4 17.4 15.1 20 0Z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4V8M16 4H20V8M4 16V20H8M16 20H20V16"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 8H8V4M20 8H16V4M8 20V16H4M16 20V16H20"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.1" ry="9.6"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8c0-1.5 1.5-2.2 2.8-1.4l11.1 7.1c1.1.7 1.1 2.3 0 3L8.8 20.6C7.5 21.4 6 20.7 6 19.2Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M9.7 4.5c.9 6.4 2.7 8.3 8.7 9.2-6 1.1-7.7 2.7-8.7 9-1.1-6.3-2.6-7.9-8.7-9 6.1-.9 7.6-2.8 8.7-9.2Zm9-3.2c.4 3.1 1.2 4 4.1 4.5-2.9.5-3.7 1.4-4.1 4.3-.6-2.9-1.3-3.8-4.3-4.3 3-.5 3.7-1.4 4.3-4.5Z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.2 7.1M4 4v6h6"/></symbol>
+  <symbol id="fire" viewBox="0 0 24 24"><path d="M11.8 21.5c0-5.8.3-8.8-.8-11.9M7 19c0-2.8 1.5-5.4 3-6.6M11 2v3m5.8-1-2.1 2.2M19.9 10h-3M4.6 4 7 6.2m-5 3.9h3.3m10.1 3.1 2.1 2.1m3.5 2.2v.1M2 15v.1M20.2 4v.1"/></symbol>
+ </defs>
+</svg>
+<div id="app" data-scene="mumbai">
+ <div id="backdrop" aria-hidden="true">
+  <div id="camera">
+   <img class="land active" id="mumbai" alt="" src="assets/mumbai.webp" fetchpriority="high">
+   <img class="land" id="lunar" alt="" src="assets/lunar.webp">
+   <img class="land" id="polar" alt="" src="assets/polar.webp">
+  </div>
+ </div>
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <div class="shade"></div>
+ <header>
+  <div class="brand" aria-label="Midnight">
+   <svg viewBox="0 0 50 48" class="mark" aria-hidden="true">
+    <path d="M25 1v46M2 24h46M5.1 12.5l39.8 23M5.1 35.5l39.8-23M13.5 4.1l23 39.8M36.5 4.1l-23 39.8" stroke-width="5.8" stroke-linecap="butt"/>
+    <circle cx="25" cy="24" r="7" fill="currentColor"/>
+   </svg>Midnight
+  </div>
+  <nav aria-label="Experience controls">
+   <button class="glass" id="sound" aria-pressed="false" aria-label="Sound effects">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span id="soundText">Sound off</span>
+   </button>
+   <button id="full" class="glass circle" title="Full screen" aria-label="Full screen" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+  </nav>
+ </header>
+ <main>
+  <h1><svg><use href="#spark"/></svg><span id="headline">New Year Countdown</span><svg><use href="#spark"/></svg></h1>
+  <div id="year" role="img" aria-label="2027">
+   <div id="depth">
+    <svg class="orbit behind" viewBox="0 0 820 330" aria-hidden="true">
+     <path d="M25 284C2 223 733 -5 793 40Q807 51 763 85"/>
+    </svg>
+    <div id="digits" aria-hidden="true"></div>
+    <svg class="orbit front" viewBox="0 0 820 330" aria-hidden="true">
+     <defs>
+      <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+       <stop stop-color="currentColor"/><stop offset=".56" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".18"/>
+      </linearGradient>
+     </defs>
+     <path class="frontline" d="M25 284C51 342 749 112 794 54"/>
+     <path class="runner" d="M25 284C51 342 749 112 794 54" pathLength="100"/>
+     <use href="#spark" x="23" y="273" width="44" height="44"/>
+     <use href="#spark" x="755" y="20" width="49" height="49"/>
+     <use href="#spark" x="797" y="1" width="16" height="16"/>
+     <use class="mini" href="#spark" x="76" y="73" width="18" height="18"/>
+     <use class="mini" href="#spark" x="714" y="240" width="20" height="20"/>
+    </svg>
+    <svg id="scribble" viewBox="0 0 240 94" aria-label="Aa raha hai!" role="img">
+     <g transform="rotate(-10 112 46)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 59Q23 25 32 19L25 59M7 47L37 40M53 43C52 31 35 47 36 55Q38 64 53 38Q45 66 62 49"/>
+      <path d="M76 37L69 58Q79 31 89 39M106 41C104 30 88 47 89 55Q92 62 106 37Q99 69 116 44M114 58Q120 22 131 17Q135 25 116 50Q138 24 130 48Q127 63 139 49M156 41C154 31 139 45 139 55Q141 63 156 37Q150 66 164 48"/>
+      <path d="M174 57Q179 24 190 17Q194 27 176 49Q197 25 190 48Q186 64 198 47M213 40C209 31 197 48 198 54Q200 62 213 37Q207 64 220 46M224 37Q215 64 229 49M226 29l1-2M233 41l6-23M231 54l1-2"/>
+      <path d="M49 76Q117 59 201 69Q162 69 126 78" stroke-width="2.8"/>
+     </g>
+    </svg>
+   </div>
+  </div>
+  <div id="timing">
+   <div id="clock" role="timer" aria-live="off">
+    <div><strong>00</strong><span>Days</span></div><b></b>
+    <div><strong>00</strong><span>Hours</span></div><b></b>
+    <div><strong>00</strong><span>Minutes</span></div><b></b>
+    <div><strong>00</strong><span>Seconds</span></div>
+   </div>
+   <div id="lastTen" hidden><strong>10</strong><span>Seconds to go</span></div>
+   <div id="greeting" hidden aria-live="polite">Happy New Year!</div>
+  </div>
+  <div class="actions">
+   <button id="preview" class="hot"><svg><use href="#play"/></svg><span>Preview midnight</span></button>
+   <button id="wish" class="glass"><svg><use href="#star"/></svg><span>Make a wish</span></button>
+  </div>
+ </main>
+ <button id="pinned" title="Open my wish" aria-label="Open my wish" hidden><svg><use href="#spark"/></svg></button>
+ <footer>
+  <button id="zone" aria-label="Change countdown time zone">
+   <svg><use href="#globe"/></svg>
+   <span id="city">Mumbai, IN</span>
+   <svg class="tiny"><use href="#down"/></svg>
+  </button>
+  <button id="hint" title="Launch fireworks"><svg><use href="#fire"/></svg><span>Click anywhere for fireworks</span></button>
+  <div id="scenes" role="group" aria-label="Change scene">
+   <span>Scene</span>
+   <button data-art="mumbai" title="Mumbai nights" aria-label="Mumbai nights" aria-pressed="true"><img alt="" src="assets/mumbai.webp"></button>
+   <button data-art="lunar" title="Lunar escape" aria-label="Lunar escape" aria-pressed="false"><img alt="" src="assets/lunar.webp"></button>
+   <button data-art="polar" title="Northern lights" aria-label="Northern lights" aria-pressed="false"><img alt="" src="assets/polar.webp"></button>
+  </div>
+ </footer>
+ <canvas id="effects" aria-hidden="true"></canvas>
+ <div id="toast" role="status"></div>
+ <dialog id="places" aria-labelledby="placesTitle">
+  <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+  <div class="kicker">World clock</div>
+  <h2 id="placesTitle">Where’s midnight?</h2>
+  <input id="search" type="search" placeholder="Search cities" autocomplete="off" aria-label="Search cities">
+  <div id="cities"></div>
+ </dialog>
+ <dialog id="wishes" aria-labelledby="wishTitle">
+  <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+  <div class="kicker"><svg><use href="#star"/></svg> <span id="wishTag">2027 wishlist</span></div>
+  <h2 id="wishTitle">Manifest kar le.</h2>
+  <form id="wishForm">
+   <textarea id="message" rows="4" required maxlength="180" placeholder="Iss saal, I want to…" aria-label="Write your New Year wish"></textarea>
+   <div class="privacy"><span id="note">Saved only in this browser.</span><span id="count">0 / 180</span></div>
+   <div class="form-buttons">
+    <button type="submit" class="hot" id="sendWish"><svg><use href="#star"/></svg>Pin to the sky</button>
+    <button type="button" id="removeWish" hidden>Remove</button>
+   </div>
+  </form>
+ </dialog>
+</div>
+</body>
+</html>
