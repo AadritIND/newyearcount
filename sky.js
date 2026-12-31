@@ -20,9 +20,9 @@ const Sky=(()=>{
    ctx.canvas.width=Math.round(W*D);ctx.canvas.height=Math.round(H*D);
    ctx.setTransform(D,0,0,D,0,0)
   }
-  stars=Array.from({length:Math.round(min(450,W*H/3600))},(_,i)=>({
-   x:random()*W,y:random()*H*(W<600?.68:.61),z:.3+random()*.8,
-   phase:random()*tau,r:i%23===0?2+random()*2:.3+random()*.9
+  stars=Array.from({length:W<630?26:62},(_,i)=>({
+    x:random()*W,y:random()*H,z:.3+random()*.8,
+    phase:random()*tau,r:2+random()*4.5,c:['#fef4df','#ff75bd','#ffe437','#fffbee'][i%4],i
   }));
   setColor();drawSky(0)
  }
@@ -34,35 +34,18 @@ const Sky=(()=>{
  function drawSky(t){
   bg.clearRect(0,0,W,H);
   for(const s of stars){
-   const a=s.x+px*s.z*9,b=s.y+py*s.z*7;
-   const op=.55+.4*sin(s.phase+t*(.9+s.z));
-   bg.globalAlpha=op;bg.fillStyle='#fff6e4';
-   if(s.r>2){
-    const r=s.r*(.25+op);
-    bg.beginPath();bg.moveTo(a,b-r);
-    bg.lineTo(a+r*.15,b-r*.15);bg.lineTo(a+r,b);
-    bg.lineTo(a+r*.15,b+r*.15);bg.lineTo(a,b+r);
-    bg.lineTo(a-r*.15,b+r*.15);bg.lineTo(a-r,b);
-    bg.lineTo(a-r*.15,b-r*.15);bg.fill();
-    flare(bg,a,b,r*3,'#aed4ff',op*.28)
-   }else bg.fillRect(a,b,s.r,s.r)
+   const a=s.x+px*s.z*12+sin(t*.5+s.phase)*10,b=(s.y+py*s.z*8+t*s.z*9)%H;
+   if(Math.abs(a/W-.5)<.285 && b/H>.11 && b/H<.82)continue;
+   const r=s.r*S;
+   bg.save();bg.translate(a,b);bg.rotate(t*s.z+s.phase);bg.fillStyle=s.c;
+   bg.globalAlpha=.83;
+   if(s.i%4===0){
+    bg.beginPath();bg.arc(0,0,r*.65,0,tau);bg.fill()
+   }else if(s.i%4===1){
+    bg.fillRect(-r*1.35,-1,r*2.7,2.1);bg.fillRect(-1,-r*1.35,2.1,r*2.7)
+   }else bg.fillRect(-r,-r*.42,2*r,.84*r*sin(t*1.4+s.phase));
+   bg.restore()
   }
-  if(!motion.matches && t>meteor){
-   meteor=t+2.5+random()*3.5;
-   trails.push({x:W*(.24+random()*.82),y:random()*H*.31,t})
-  }
-  for(const m of trails){
-   const k=(t-m.t)/1.1;
-   if(k<0||k>1)continue;
-   const x=m.x-450*k*S,y=m.y+145*k*S;
-   const g=bg.createLinearGradient(x,y,x+145*S,y-47*S);
-   g.addColorStop(0,'#fff5d8');g.addColorStop(.13,tone);g.addColorStop(1,tone+'00');
-   bg.strokeStyle=g;bg.globalAlpha=.86*sin(k*PI);bg.lineWidth=1.4;
-   bg.beginPath();bg.moveTo(x,y);bg.lineTo(x+145*S,y-47*S);bg.stroke();
-   flare(bg,x,y,5*S,'#fff4db',sin(k*PI)*.6)
-  }
-  trails=trails.filter(m=>t-m.t<1.1);
-  bg.globalAlpha=1
  }
  // Project points down a perspective tunnel for the last ten seconds.
  function rush(dt){
@@ -117,6 +100,7 @@ const Sky=(()=>{
    ampNode.gain.exponentialRampToValueAtTime(.0001,at+duration);
    src.start(at);src.stop(at+duration+.02)
   }
+  if(kind==='horn'){hit(t,.23,440,380,.38);hit(t+.16,.4,520,475,.32)}
   if(kind==='tick')hit(t,.13,1000,540,.21);
   if(kind==='lift')hit(t,.43,620,4200,.14,'noise');
   if(kind==='shift')hit(t,.83,3100,90,.29,'noise');
@@ -203,8 +187,6 @@ const Sky=(()=>{
   const t=ms/1000,dt=min(.05,t-last);last=t;
   if(!motion.matches && t-refresh>.032){
    px+=(tx-px)*.115;py+=(ty-py)*.115;
-   $('camera').style.setProperty('--dx',(-px*6)+'px');
-   $('camera').style.setProperty('--dy',(-py*4)+'px');
    $('depth').style.transform='rotateY('+(px*4.5)+'deg) rotateX('+(-py*4)+'deg)';
    drawSky(t);refresh=t
   }
@@ -222,7 +204,7 @@ const Sky=(()=>{
  });
  app.addEventListener('pointerleave',()=>{tx=ty=0});
  app.addEventListener('click',e=>{
-  if(e.target.closest('button,dialog,header,footer,.actions'))return;
+  if(e.target.closest('button,dialog,header,footer,.actions,.ticker'))return;
   const rect=app.getBoundingClientRect();
   launch(e.clientX-rect.left,e.clientY-rect.top,random()>.45?tone:palette[floorRandom()])
  });

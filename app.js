@@ -16,21 +16,24 @@ const paths=[
 const cells=Array.from({length:4},()=>{
  const el=document.createElement('div');el.className='digit';$('digits').append(el);return el
 });
-const paper=document.createElement('canvas');paper.width=paper.height=120;
-const brush=paper.getContext('2d'),speckle=brush.createImageData(120,120);
-for(let k=0;k<speckle.data.length;k+=4){
- const value=Math.random()*255;speckle.data[k]=speckle.data[k+1]=speckle.data[k+2]=value;speckle.data[k+3]=30
-}
-brush.putImageData(speckle,0,0);
-const texture=paper.toDataURL();
-let faceId=0;
+// Each numeral has a different, stable torn outline.
+cells.forEach((cell,i)=>{
+ let seed=4727+i*829;
+ const noise=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const edge=[];
+ for(let side=0;side<4;side++){
+  for(let j=0;j<55;j++){
+   const a=j/55*100,b=noise()*1.35+.5+.68*Math.sin(j*.47+i*13)+noise()**8*1.4;
+   const [x,y]=[[a,b],[100-b,a],[100-a,100-b],[b,100-a]][side];
+   edge.push(x.toFixed(2)+'% '+y.toFixed(2)+'%')
+  }
+ }
+ cell.style.setProperty('--tear','polygon('+edge.join(',')+')');
+ cell.style.setProperty('--pos',(i*29)+'% '+(i*31)+'%')
+});
 function face(n){
  const node=document.createElement('div');node.className='face';
- const key='f'+faceId++;
- node.innerHTML='<svg viewBox="0 0 166 230" preserveAspectRatio="none"><defs>'+
- '<linearGradient id="'+key+'" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fffdf5"/><stop offset=".7" stop-color="#fff8ec"/><stop offset="1" stop-color="#efe6d9"/></linearGradient>'+
- '<pattern id="t'+key+'" width="120" height="120" patternUnits="userSpaceOnUse"><image href="'+texture+'" width="120" height="120"/></pattern>'+
- '</defs><g fill-rule="evenodd"><path d="'+paths[n]+'" fill="#978d83" transform="translate(0,2.3)"/><path d="'+paths[n]+'" fill="url(#'+key+')"/><path d="'+paths[n]+'" fill="url(#t'+key+')"/></g></svg>';
+ node.innerHTML='<svg viewBox="0 0 166 230" preserveAspectRatio="none"><path fill-rule="evenodd" d="'+paths[n]+'"/></svg>';
  return node
 }
 function setYear(y,roll=true){
@@ -48,6 +51,7 @@ function setYear(y,roll=true){
  })
 }
 let toastTimer;
+window.addEventListener('note',e=>toast(e.detail));
 function toast(text){
  clearTimeout(toastTimer);$('toast').textContent=text;$('toast').classList.add('show');
  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2450)
@@ -59,7 +63,7 @@ const store={
 const local=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata';
 const cities=[
  ['Mumbai, IN','Asia/Kolkata'],['New Delhi, IN','Asia/Kolkata'],['Bengaluru, IN','Asia/Kolkata'],['My device',local],
- ['Auckland, NZ','Pacific/Auckland'],['Sydney, AU','Australia/Sydney'],['Tokyo, JP','Asia/Tokyo'],['Singapore, SG','Asia/Singapore'],['Kathmandu, NP','Asia/Kathmandu'],['Dubai, AE','Asia/Dubai'],['Paris, FR','Europe/Paris'],['London, UK','Europe/London'],['São Paulo, BR','America/Sao_Paulo'],['New York, US','America/New_York'],['Chicago, US','America/Chicago'],['Los Angeles, US','America/Los_Angeles'],['Honolulu, US','Pacific/Honolulu']
+ ['Auckland, NZ','Pacific/Auckland'],['Sydney, AU','Australia/Sydney'],['Tokyo, JP','Asia/Tokyo'],['Singapore, SG','Asia/Singapore'],['Kathmandu, NP','Asia/Kathmandu'],['Dubai, AE','Asia/Dubai'],['Paris, FR','Europe/Paris'],['London, UK','Europe/London'],['Sao Paulo, BR','America/Sao_Paulo'],['New York, US','America/New_York'],['Chicago, US','America/Chicago'],['Los Angeles, US','America/Los_Angeles'],['Honolulu, US','Pacific/Honolulu']
 ];
 let city=cities.find(([s])=>s===store.get('city'))||cities[0],goal,previous,mode,wasDemo=false,demoStart=null;
 const nums=[...document.querySelectorAll('#clock strong')];
@@ -67,7 +71,7 @@ const show=(id,yes)=>{$(id).hidden=!yes};
 let entryTimer;
 function sync(){
  goal=Midnight.getTarget(Date.now(),city[1]);$('city').textContent=city[0];
- document.title='Midnight — '+goal.year+' New Year Countdown';
+ document.title='Midnight - '+goal.year+' New Year Countdown';
  $('zone').title='Change time zone · '+city[1];
  $('wishTag').textContent=goal.year+' wishlist';wishState();
  previous=undefined;tick()
@@ -97,13 +101,13 @@ function tick(){
   }
   app.classList.toggle('final',stage==='final');app.classList.toggle('ending',stage==='ending');
   show('clock',stage==='live');show('lastTen',stage==='final');show('greeting',stage==='ending');
-  $('headline').textContent=stage==='live'?'New Year Countdown':stage==='final'?(demo?'Midnight preview':'The final countdown'):'We made it, yaar!';
+  $('headline').textContent=stage==='live'?'New Year Countdown':stage==='final'?(demo?'Midnight preview':'The final countdown'):'Ho gaya, boss!';
   if(demo)action('preview','x','Back to live');
   else if(stage==='ending')action('preview','again','Replay midnight');
   else if(stage==='final'||seconds<=30)action('preview','fire','Fireworks');
   else action('preview','play','Preview midnight');
   $('preview').setAttribute('aria-pressed',String(demo));
-  if(stage==='ending'&&mode!=='ending'){Sky.finale();Sky.sfx('shift')}
+  if(stage==='ending'&&mode!=='ending'){Sky.finale();window.dispatchEvent(new Event('midnight'));Sky.sfx('shift')}
   if(stage==='final')Sky.sfx('shift');
   mode=stage;wasDemo=demo
  }
@@ -184,7 +188,7 @@ const scenes=[...document.querySelectorAll('[data-art]')];
 function switchScene(item,announce=true){
  const scene=item.dataset.art;app.dataset.scene=scene;
  for(const b of scenes){
-  const on=b===item;b.setAttribute('aria-pressed',String(on));$(b.dataset.art).classList.toggle('active',on)
+  const on=b===item;b.setAttribute('aria-pressed',String(on));
  }
  Sky.setColor();
  if(announce){Sky.sfx('shift');toast(item.title);store.put('art',scene)}

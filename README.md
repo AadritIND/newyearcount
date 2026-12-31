@@ -1,17 +1,16 @@
-# Midnight — 2027 New Year Countdown
+# Midnight - 2027 New Year Countdown
 
-An interactive New Year countdown that rolls 2026 into 2027 over a neon Mumbai skyline.
+An interactive paper collage for the 2026 to 2027 countdown.
 
 Live site: **https://newyearcount.vercel.app/**
 
 ## What's inside
 
-- **Live countdown** to midnight in Mumbai (IST) or any of 17 cities, with automatic New Year rollover.
-- **Midnight preview** — replay the final 10 seconds and the fireworks finale anytime.
-- **Interactive fireworks** — click anywhere on the sky to launch fireworks, with optional synthesized sound effects.
-- **Three scenes** — Mumbai nights, Lunar escape, and Northern lights.
-- **Wishes** — pin a New Year wish to the sky (saved locally in your browser).
-- **Works everywhere** — responsive layout, keyboard shortcuts, reduced-motion support, and no build step.
+- Count down in Mumbai (IST) or choose another city. Preview the last ten seconds, year flip and fireworks anytime.
+- Drag the four stickers. Tap the auto for a ride, the cat for a prediction, the headphones for sound or the heart for a burst of hearts.
+- Tap the poster to launch fireworks. Choose a colour scheme, enter fullscreen or pin a wish saved in your browser.
+- Make a personal 2027 bingo card. Tap to mark goals, hold to swap, shuffle remaining goals or export a PNG.
+- The phone layout rearranges the poster. Reduced motion settings are respected.
 
 ## Run locally
 
@@ -35,18 +34,11 @@ Every push to the `main` branch automatically triggers a production deployment, 
 index.html      page markup and SVG icons
 style.css       layout, themes, and animations
 time.js         time-zone aware countdown math
-sky.js          canvas starfield, fireworks, and Web Audio sound effects
+sky.js          canvas confetti, fireworks, and Web Audio sound effects
 app.js          UI state, cities, wishes, scenes, and controls
-assets/         scene artwork and self-hosted fonts (with licenses)
+party.js        sticker interactions, ticker and bingo card export
+assets/         artwork and self-hosted fonts (with licenses)
 ```
-
-## Local checks
-
-Verified in Chrome at desktop (1440×900) and mobile (390×844):
-
-- no console errors or failed requests
-- countdown, preview rollover, fireworks, scenes, city picker, and wishes work
-- no horizontal overflow at either viewport
 
 ## Credits
 
