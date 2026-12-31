@@ -67,6 +67,7 @@ const show=(id,yes)=>{$(id).hidden=!yes};
 let entryTimer;
 function sync(){
  goal=Midnight.getTarget(Date.now(),city[1]);$('city').textContent=city[0];
+ document.title='Midnight — '+goal.year+' New Year Countdown';
  $('zone').title='Change time zone · '+city[1];
  $('wishTag').textContent=goal.year+' wishlist';wishState();
  previous=undefined;tick()
@@ -86,7 +87,11 @@ function tick(){
   if(wasDemo&&!demo)Sky.stop();
   const intro=mode===undefined&&stage==='live'&&!motion.matches&&seconds>16;
   setYear(stage==='final'||intro?goal.year-1:goal.year);
-  if(intro)entryTimer=setTimeout(()=>{if(mode==='live')setYear(goal.year)},1120);
+  app.classList.toggle('entering',intro);
+  if(intro)entryTimer=setTimeout(()=>{
+   if(mode==='live')setYear(goal.year);
+   app.classList.remove('entering')
+  },1050);
   if(stage==='final'||stage==='ending'){
    for(const d of document.querySelectorAll('dialog[open]'))d.close()
   }
@@ -111,6 +116,7 @@ function tick(){
    if(previous!==undefined&&!motion.matches&&el.animate)el.animate([{opacity:.35,transform:'translateY(-11%)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'})
   })
  }
+ app.dataset.intensity=stage==='final'?String(.12+.9*((11-seconds)/10)**2):'0';
  if(stage==='final'){
   const number=$('lastTen').querySelector('strong');number.textContent=seconds;
   if(!motion.matches)number.animate([{opacity:0,transform:'scale(.68) translateY(15%)'},{opacity:1,transform:'scale(1.13)',offset:.32},{opacity:1,transform:'none'}],{duration:620,easing:'ease-out'});
@@ -169,7 +175,7 @@ $('wishForm').onsubmit=e=>{
  $('wishes').close();wishState();
  const b=$('pinned').getBoundingClientRect();
  Sky.launch(b.left+b.width/2,b.top+b.height/2);
- toast(saved?'Wish pinned. Ab teri baari.':'Wish pinned for this session.')
+ toast(saved?'Wish set. Ab universe ki baari.':'Wish pinned for this session.')
 };
 $('removeWish').onclick=()=>{
  memory[wishKey()]='';store.put(wishKey(),'');$('message').value='';$('wishes').close();wishState();toast('Wish removed')

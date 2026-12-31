@@ -5,7 +5,10 @@ const Sky=(()=>{
  const tau=2*PI,motion=matchMedia('(prefers-reduced-motion:reduce)');
  let W,H,S,D,stars=[],trails=[],rockets=[],shots=[],sparks=[],flares=[],last=0,refresh=0,meteor=0;
  let px=0,py=0,tx=0,ty=0,away=false,showEnd=0,nextShot=0,showCount=0;
- let tone='',audio=null,enabled=false,noise=null,master;
+ let tone='',audio=null,enabled=false,noise=null,master,warp=0;
+ const streaks=Array.from({length:265},()=>({
+  a:random()*tau,z:random(),speed:.55+random()*.65,pale:random()<.64
+ }));
  const palette=['#ff9664','#ffd58e','#ff6182','#7edfff','#bc91ff','#ffedca'];
  function setColor(){
   tone=getComputedStyle(app).getPropertyValue('--accent').trim()
@@ -60,6 +63,25 @@ const Sky=(()=>{
   }
   trails=trails.filter(m=>t-m.t<1.1);
   bg.globalAlpha=1
+ }
+ // Project points down a perspective tunnel for the last ten seconds.
+ function rush(dt){
+  if(motion.matches)return;
+  const level=Number(app.dataset.intensity||0);
+  warp+=(level-warp)*min(1,dt*(level>warp?5:2.2));
+  if(warp<.01)return;
+  for(const p of streaks){
+   p.z-=dt*warp*p.speed*.76;
+   if(p.z<.04){p.z=.98;p.a=random()*tau}
+   const r=min(W,H)*.22/p.z;
+   const scale=1+warp*.16/p.z;
+   const x=cos(p.a)*r*1.22,y=sin(p.a)*r;
+   fx.strokeStyle=p.pale?'#ffefdb':tone;
+   fx.globalAlpha=min(.88,warp*(1-p.z)**2);
+   fx.lineWidth=(1-p.z)*1.35+.4;
+   fx.beginPath();fx.moveTo(W*.5+x,H*.42+y);fx.lineTo(W*.5+x*scale,H*.42+y*scale);fx.stroke()
+  }
+  fx.globalAlpha=1
  }
  async function toggle(){
   if(!audio){
@@ -135,7 +157,7 @@ const Sky=(()=>{
   for(let i=0;i<n;i++)sparks.push({x,y,c:col,dx:(random()-.5)*45,dy:random()*46,a:0,life:.2+random()*.45})
  }
  function drawFX(dt,t){
-  fx.clearRect(0,0,W,H);fx.globalCompositeOperation='lighter';
+  fx.clearRect(0,0,W,H);fx.globalCompositeOperation='lighter';rush(dt);
   if(t<showEnd && t>nextShot){
    const x=showCount%2?.69+random()*.24:.07+random()*.24;
    launch(W*x,H*(.12+.39*random()),palette[showCount++%palette.length],true);
@@ -186,8 +208,10 @@ const Sky=(()=>{
    $('depth').style.transform='rotateY('+(px*4.5)+'deg) rotateX('+(-py*4)+'deg)';
    drawSky(t);refresh=t
   }
-  if(rockets.length||shots.length||sparks.length||flares.length||t<showEnd||away){
-   away=!!(rockets.length||shots.length||sparks.length||flares.length||t<showEnd);
+  const busy=!!(rockets.length||shots.length||sparks.length||flares.length||t<showEnd||
+    (!motion.matches&&(warp>.01||Number(app.dataset.intensity)>0)));
+  if(busy||away){
+   away=busy;
    drawFX(dt,t)
   }
   requestAnimationFrame(animate)
@@ -209,7 +233,7 @@ const Sky=(()=>{
   burst(W*.23,H*.3,tone);
   if(!motion.matches)burst(W*.78,H*.26,'#ffd586')
  }
- function stop(){showEnd=0;rockets=[];shots=[];sparks=[];flares=[];fx.clearRect(0,0,W,H)}
+ function stop(){showEnd=0;warp=0;rockets=[];shots=[];sparks=[];flares=[];fx.clearRect(0,0,W,H)}
  window.addEventListener('resize',resize);resize();requestAnimationFrame(animate);
  return {launch,finale,toggle,sfx,stop,setColor}
 })();

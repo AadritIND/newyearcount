@@ -7,7 +7,8 @@
 <meta name="description" content="Watch 2026 roll into 2027 over the Mumbai skyline. Pop fireworks, make a wish and count down to midnight in India or your city.">
 <title>Midnight — 2027 New Year Countdown</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23FF633D' d='M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0'/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="assets/mumbai.webp">
+<link rel="preload" as="image" href="assets/mumbai.webp" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="assets/mobile.webp" media="(max-aspect-ratio: 4/5)">
 <link rel="stylesheet" href="style.css">
 <script defer src="time.js"></script>
 <script defer src="sky.js"></script>
@@ -31,7 +32,10 @@
 <div id="app" data-scene="mumbai">
  <div id="backdrop" aria-hidden="true">
   <div id="camera">
-   <img class="land active" id="mumbai" alt="" src="assets/mumbai.webp" fetchpriority="high">
+   <picture>
+    <source media="(max-aspect-ratio: 4/5)" srcset="assets/mobile.webp">
+    <img class="land active" id="mumbai" alt="" src="assets/mumbai.webp" fetchpriority="high">
+   </picture>
    <img class="land" id="lunar" alt="" src="assets/lunar.webp">
    <img class="land" id="polar" alt="" src="assets/polar.webp">
   </div>

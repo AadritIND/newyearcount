@@ -98,7 +98,8 @@ h1 svg{color:var(--accent);width:1em;height:1em}
 #pinned svg{filter:drop-shadow(0 0 8px var(--accent));height:34px;width:34px}
 #toast{position:absolute;left:50%;top:9.6%;transform:translate(-50%,-6px);border-radius:40px;background:#111420ec;border:1px solid #ffffff38;font-size:.88rem;text-align:center;padding:11px 20px;opacity:0;pointer-events:none;white-space:nowrap;transition:.25s;z-index:7}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#app.final #scribble,#app.ending #scribble{opacity:0}
+#app.final #scribble,#app.ending #scribble,#app.entering #scribble{opacity:0}
+#app.entering #scribble path{animation:none}
 #app.final .land{transform:scale(1.04);transition-duration:9s}
 #app.ending #camera{animation:zoom 2s ease-out}
 #app.final .runner{animation-duration:1.6s}
@@ -230,6 +231,10 @@ input::placeholder,textarea::placeholder{color:#b8b9c6}
  #timing{height:calc(var(--fs) + 19px)}
  #toast{top:2%}
  #pinned{left:12%;top:24%}
+}
+@media(max-aspect-ratio:4/5){
+ #app[data-scene=mumbai] #camera{width:104%;height:103%;left:-2%;bottom:-1%;mask-image:none}
+ #app[data-scene=mumbai] .shade{background:linear-gradient(to bottom,#02041239,transparent 12%,transparent 85%,#020410c9)}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
